@@ -1,14 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:base",
+    "config:recommended",
     "schedule:weekends"
   ],
   "packageRules": [
     {
       "matchDatasources": ["terraform-provider"],
       "groupName": "terraform providers",
-      "automerge": false,
+      "automerge": true,
+      "automergeType": "pr",
+      "matchUpdateTypes": ["minor", "patch"],
       "rangeStrategy": "bump"
     },
     {
@@ -21,7 +23,9 @@
     {
       "matchPackageNames": ["hashicorp/terraform"],
       "groupName": "terraform",
-      "automerge": false,
+      "automerge": true,
+      "automergeType": "pr",
+      "matchUpdateTypes": ["minor", "patch"],
       "rangeStrategy": "bump"
     }
   ],
@@ -31,8 +35,8 @@
     ]
   },
   "labels": ["dependencies"],
-  "assignees": ["@monfardineL"],
-  "reviewers": ["@monfardineL"],
+  "assignees": ["monfardineL"],
+  "reviewers": ["monfardineL"],
   "prHourlyLimit": 2,
   "prConcurrentLimit": 5,
   "semanticCommits": "enabled",

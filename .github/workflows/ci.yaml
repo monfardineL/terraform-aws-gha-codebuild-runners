@@ -5,29 +5,30 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+
 permissions:
-  # Required to upload SARIF files
+  contents: write
   security-events: write
 
 jobs:
   terraform-validate:
     name: Terraform Validate
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
+      uses: hashicorp/setup-terraform@v4
       with:
-        terraform_version: 1.13.4
+        terraform_version: 1.16.5
 
     - name: Terraform Format Check
       run: terraform fmt -check -recursive
 
     - name: Terraform Init
-      run: terraform init
+      run: terraform init -backend=false
 
     - name: Terraform Validate
       run: terraform validate
@@ -35,17 +36,17 @@ jobs:
   terraform-docs:
     name: Generate Terraform Docs
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         ref: ${{ github.event.pull_request.head.ref }}
         token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Render terraform docs and push changes back to PR
-      uses: terraform-docs/gh-actions@v1.0.0
+      uses: terraform-docs/gh-actions@v1.4.1
       with:
         working-dir: .
         output-file: README.md
@@ -55,10 +56,10 @@ jobs:
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Run Checkov action
       uses: bridgecrewio/checkov-action@v12
@@ -69,7 +70,7 @@ jobs:
         output_file_path: reports/results.sarif
 
     - name: Upload SARIF file
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
       with:
         sarif_file: reports/results.sarif

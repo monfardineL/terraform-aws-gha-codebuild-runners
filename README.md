@@ -12,11 +12,11 @@ This Terraform module creates AWS CodeBuild projects that can be used as runners
 ```hcl
 module "codebuild-runners" {
   source  = "monfardineL/gha-codebuild-runners/aws"
-  version = "~> 1.0"
+  version = "~> 2.0"
 
-  org_name                 = "myorg"
-  create_iam_policy        = true
-  codestar_connection_name = "github-myorg"
+  org_name                   = "myorg"
+  codebuild_service_role_arn = aws_iam_role.codebuild_runner.arn
+  codestar_connection_name   = "github-myorg"
 
   runners = {
     "my-repo" = {
@@ -28,31 +28,20 @@ module "codebuild-runners" {
 }
 ```
 
-### IAM Policy
+### IAM Service Role
 
-By default, the module creates an IAM role with broad permissions to allow CodeBuild runners to manage AWS resources (useful for infrastructure-as-code pipelines like Terraform). This behavior is controlled by the `create_iam_policy` variable:
+You must provide your own IAM role ARN via `codebuild_service_role_arn`. This ensures least-privilege access tailored to what your GitHub Actions workflows need to deploy.
 
-- **`create_iam_policy = true`** (default): Creates a service role with extensive permissions including EC2, S3, IAM, Lambda, ECS, and many other AWS services. This is suitable for runners that need to deploy infrastructure.
+At minimum, the role must:
+1. Allow `codebuild.amazonaws.com` to assume it (`sts:AssumeRole`).
+2. Allow writing logs to CloudWatch Logs (`/aws/codebuild/github-runner-*`).
+3. Allow using the CodeStar/CodeConnections connection (`codestar-connections:UseConnection`, `codeconnections:UseConnection`, etc.).
 
-- **`create_iam_policy = false`**: Skips IAM role creation. You must provide your own IAM role ARN via `codebuild_iam_policy_arn`. Use this when you need fine-grained access control:
+See [examples/basic](./examples/basic/main.tf) for a complete working IAM role example.
 
-```hcl
-module "codebuild-runners" {
-  source  = "monfardineL/gha-codebuild-runners/aws"
-  version = "~> 1.0"
+### CodeStar Connection Setup
 
-  org_name                 = "myorg"
-  create_iam_policy        = false
-  codebuild_iam_policy_arn = aws_iam_role.custom_codebuild_role.arn
-  codestar_connection_name = "github-myorg"
-
-  runners = {
-    "my-app" = {}
-  }
-}
-```
-
-> **⚠️ Security Note**: The default IAM policy grants extensive permissions. For production use, consider providing a custom role with least-privilege permissions tailored to your specific pipeline needs.
+When creating a new CodeStar connection (`codestar_connection_name`), the connection starts in a `PENDING` state and must be authorized once in the AWS Console. See [doc/CONNECTION.md](./doc/CONNECTION.md) for a step-by-step guide with screenshots.
 
 <!-- BEGIN_TF_DOCS -->
 
@@ -61,14 +50,14 @@ module "codebuild-runners" {
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.3 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.18 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.68 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.18.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.68.0 |
 
 ## Modules
 
@@ -82,19 +71,16 @@ No modules.
 | [aws_codebuild_source_credential.codeconnection_credentials](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/codebuild_source_credential) | resource |
 | [aws_codebuild_webhook.github_webhook](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/codebuild_webhook) | resource |
 | [aws_codestarconnections_connection.github](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/codestarconnections_connection) | resource |
-| [aws_iam_role.codebuild_service_role](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
-| [aws_iam_role_policy.codebuild_service_policy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_codebuild_iam_policy_arn"></a> [codebuild\_iam\_policy\_arn](#input\_codebuild\_iam\_policy\_arn) | The ARN of the IAM Policy to attach to the CodeBuild project's role. Only required if 'create\_iam\_policy' is false. | `string` | `""` | no |
+| <a name="input_codebuild_service_role_arn"></a> [codebuild\_service\_role\_arn](#input\_codebuild\_service\_role\_arn) | The ARN of the IAM service role for the CodeBuild projects to assume. | `string` | n/a | yes |
 | <a name="input_codestar_connection_arn"></a> [codestar\_connection\_arn](#input\_codestar\_connection\_arn) | The ARN of an existing CodeStar Connection to use for GitHub authentication. Mutually exclusive with 'codestar\_connection\_name'. | `string` | `""` | no |
 | <a name="input_codestar_connection_name"></a> [codestar\_connection\_name](#input\_codestar\_connection\_name) | The name for a new CodeStar connection to create. Mutually exclusive with 'codestar\_connection\_arn'. | `string` | `""` | no |
-| <a name="input_create_iam_policy"></a> [create\_iam\_policy](#input\_create\_iam\_policy) | If the module should create the IAM Policy for the CodeBuild project. If false, you must provide the policy ARN via the 'codebuild\_iam\_policy\_arn' variable. Default is true. | `bool` | `true` | no |
 | <a name="input_org_name"></a> [org\_name](#input\_org\_name) | The name of the GitHub organization where the CodeBuild runners will be used. | `string` | n/a | yes |
-| <a name="input_runners"></a> [runners](#input\_runners) | A map of runner configurations keyed by repository name, each specifying compute type, image, and environment type. Repository name is the map key. | <pre>map(object({<br>    compute_type = optional(string, "BUILD_GENERAL1_SMALL")<br>    image        = optional(string, "aws/codebuild/amazonlinux-aarch64-standard:3.0")<br>    type         = optional(string, "ARM_CONTAINER")<br>  }))</pre> | n/a | yes |
+| <a name="input_runners"></a> [runners](#input\_runners) | A map of runner configurations keyed by repository name, each specifying compute type, image, and environment type. Repository name is the map key. | <pre>map(object({<br/>    compute_type = optional(string, "BUILD_GENERAL1_SMALL")<br/>    image        = optional(string, "aws/codebuild/amazonlinux-aarch64-standard:3.0")<br/>    type         = optional(string, "ARM_CONTAINER")<br/>  }))</pre> | n/a | yes |
 
 ## Outputs
 

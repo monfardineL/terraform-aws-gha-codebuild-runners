@@ -12,9 +12,9 @@ terraform apply
 
 ## What This Creates
 
+- An IAM service role for CodeBuild with CloudWatch Logs and CodeConnections permissions
 - A CodeBuild project configured as a GitHub Actions runner
 - A new CodeStar connection for GitHub authentication
-- An IAM service role with permissions to manage AWS resources
 
 ## Post-Deployment Steps
 

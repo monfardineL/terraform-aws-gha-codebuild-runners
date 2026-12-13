@@ -3,7 +3,7 @@ resource "aws_codebuild_project" "github_runner" {
 
   name                   = "github-runner-${each.key}"
   description            = "CodeBuild project for GitHub Actions runner - ${each.key}"
-  service_role           = var.create_iam_policy ? aws_iam_role.codebuild_service_role[0].arn : var.codebuild_iam_policy_arn
+  service_role           = var.codebuild_service_role_arn
   build_timeout          = "120"
   concurrent_build_limit = 5
 

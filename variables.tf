@@ -3,20 +3,13 @@ variable "org_name" {
   description = "The name of the GitHub organization where the CodeBuild runners will be used."
 }
 
-variable "create_iam_policy" {
-  type        = bool
-  default     = true
-  description = "If the module should create the IAM Policy for the CodeBuild project. If false, you must provide the policy ARN via the 'codebuild_iam_policy_arn' variable. Default is true."
-}
-
-variable "codebuild_iam_policy_arn" {
+variable "codebuild_service_role_arn" {
   type        = string
-  default     = ""
-  description = "The ARN of the IAM Policy to attach to the CodeBuild project's role. Only required if 'create_iam_policy' is false."
+  description = "The ARN of the IAM service role for the CodeBuild projects to assume."
 
   validation {
-    condition     = var.create_iam_policy || var.codebuild_iam_policy_arn != ""
-    error_message = "The codebuild_iam_policy_arn variable must be provided when create_iam_policy is false."
+    condition     = can(regex("^arn:aws(-[a-z]+)?:iam::[0-9]{12}:role/.+$", var.codebuild_service_role_arn))
+    error_message = "codebuild_service_role_arn must be a valid AWS IAM role ARN."
   }
 }
 
