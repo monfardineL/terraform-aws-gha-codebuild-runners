@@ -1,3 +1,15 @@
+# [2.0.0](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/compare/v1.0.0...v2.0.0) (2026-12-13)
+
+
+### Features
+
+* require user-provided IAM role and update CI/Renovate ([c7b94e3](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/commit/c7b94e35e7868f6a2d7abebb33a9e50eb78c40c6))
+
+
+### BREAKING CHANGES
+
+* Removed internal IAM role creation (create_iam_policy and codebuild_iam_policy_arn). Provide an IAM role ARN via codebuild_service_role_arn.
+
 # 1.0.0 (2025-10-27)
 
 
