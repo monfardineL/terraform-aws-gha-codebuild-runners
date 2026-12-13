@@ -10,6 +10,21 @@ This Terraform module creates AWS CodeBuild projects that can be used as runners
 ### Basic Example
 
 ```hcl
+resource "aws_iam_role" "codebuild_runner" {
+  name = "codebuild-gha-runner-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action    = "sts:AssumeRole"
+        Effect    = "Allow"
+        Principal = { Service = "codebuild.amazonaws.com" }
+      }
+    ]
+  })
+}
+
 module "codebuild-runners" {
   source  = "monfardineL/gha-codebuild-runners/aws"
   version = "~> 2.0"
@@ -27,6 +42,8 @@ module "codebuild-runners" {
   }
 }
 ```
+
+See [examples/basic/main.tf](./examples/basic/main.tf) for the full IAM policy (CloudWatch Logs + CodeConnections).
 
 ### IAM Service Role
 
