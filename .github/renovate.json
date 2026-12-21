@@ -8,10 +8,13 @@
     {
       "matchDatasources": ["terraform-provider"],
       "groupName": "terraform providers",
-      "automerge": true,
-      "automergeType": "pr",
-      "matchUpdateTypes": ["minor", "patch"],
       "rangeStrategy": "bump"
+    },
+    {
+      "matchDatasources": ["terraform-provider"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr"
     },
     {
       "matchDatasources": ["github-actions"],
@@ -23,10 +26,13 @@
     {
       "matchPackageNames": ["hashicorp/terraform"],
       "groupName": "terraform",
-      "automerge": true,
-      "automergeType": "pr",
-      "matchUpdateTypes": ["minor", "patch"],
       "rangeStrategy": "bump"
+    },
+    {
+      "matchPackageNames": ["hashicorp/terraform"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr"
     }
   ],
   "terraform": {
