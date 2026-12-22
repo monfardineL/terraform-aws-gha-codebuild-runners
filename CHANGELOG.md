@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/compare/v2.0.0...v2.0.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* split Renovate packageRules to separate rangeStrategy and matchUpdateTypes ([129f262](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/commit/129f262c82c0753493cb103cacb126c64c1851bf))
+
 # [2.0.0](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/compare/v1.0.0...v2.0.0) (2026-12-13)
 
 
