@@ -60,6 +60,10 @@ See [examples/basic](./examples/basic/main.tf) for a complete working IAM role e
 
 When creating a new CodeStar connection (`codestar_connection_name`), the connection starts in a `PENDING` state and must be authorized once in the AWS Console. See [doc/CONNECTION.md](./doc/CONNECTION.md) for a step-by-step guide with screenshots.
 
+## Known Limitations
+
+- **SHA-256 repositories are not supported:** AWS CodeBuild's GitHub Actions webhook rejects SHA-256 commit IDs and expects 40-character SHA-1 commit hashes.
+
 <!-- BEGIN_TF_DOCS -->
 
 
