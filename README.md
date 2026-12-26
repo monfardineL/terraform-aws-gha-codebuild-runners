@@ -71,7 +71,7 @@ When creating a new CodeStar connection (`codestar_connection_name`), the connec
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.16 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.68 |
 
 ## Providers
