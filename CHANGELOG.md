@@ -1,3 +1,5 @@
+## [2.0.2](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/compare/v2.0.1...v2.0.2) (2026-12-26)
+
 ## [2.0.1](https://github.com/monfardineL/terraform-aws-gha-codebuild-runners/compare/v2.0.0...v2.0.1) (2026-12-22)
 
 
